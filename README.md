@@ -39,3 +39,27 @@ All fields are optional. `about` is rendered as text, while links require an
 `http` or `https` URL; invalid entries are ignored. Social entries can use
 `iconUrl` for a logo image or `icon` for a text/emoji icon. Logo URLs must use
 `http` or `https`; labels, icons, and the about text are HTML-escaped.
+
+## Audit Flickr album privacy
+
+Install the auditor's OAuth dependency, then run its collection audit:
+
+```sh
+npm install --prefix auditor
+node auditor/audit_privacy.js
+```
+
+The auditor uses the Flickr credentials in `secrets/config.js` and defaults to
+the `BrickFair VA 2025` collection. Select another exact collection title with
+`--collection "Collection name"`. It writes `auditor/privacy_report.csv` with
+per-photo visibility and `auditor/album_summary.csv` with per-album counts.
+Nested collections are included, with their full collection path in the reports.
+Cached album/photo data is reused for up to 24 hours to resume large audits; pass
+`--refresh` to refetch it. Each run rebuilds both reports from every photo, so
+restarting an audit does not produce incomplete counts or empty CSVs.
+
+Run the focused report tests with:
+
+```sh
+npm test --prefix auditor
+```

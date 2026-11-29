@@ -1,0 +1,10 @@
+{
+  "name": "flickr-privacy-auditor",
+  "private": true,
+  "scripts": {
+    "test": "node --test privacy-report.test.js"
+  },
+  "dependencies": {
+    "oauth-1.0a": "^2.2.6"
+  }
+}
