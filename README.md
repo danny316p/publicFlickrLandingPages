@@ -56,7 +56,9 @@ per-photo visibility and `auditor/album_summary.csv` with per-album counts.
 Nested collections are included, with their full collection path in the reports.
 Cached album/photo data is reused for up to 24 hours to resume large audits; pass
 `--refresh` to refetch it. Each run rebuilds both reports from every photo, so
-restarting an audit does not produce incomplete counts or empty CSVs.
+restarting an audit does not produce incomplete counts or empty CSVs. The
+auditor requests each album once per Flickr privacy filter, avoiding a separate
+API request for every photo.
 
 Run the focused report tests with:
 
