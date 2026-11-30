@@ -1,12 +1,15 @@
 const fs = require("fs");
 const path = require("path");
 const crypto = require("crypto");
-const { summarizePhotos, toCsv, visibilityLabel } = require("./privacy-report");
+const { fetchPhotosByPrivacy } = require("./privacy-fetch");
+const {
+    summarizePhotos,
+    toCsv
+} = require("./privacy-report");
 
 const DEFAULT_COLLECTION_NAME = "BrickFair VA 2025";
 const CACHE_DIR = path.join(__dirname, ".cache_privacy");
 const CACHE_TTL_MS = 24 * 60 * 60 * 1000;
-const PER_PHOTO_DELAY_MS = 200;
 const COLLECTION_DELAY_MS = 3000;
 const MAX_ATTEMPTS = 5;
 let config;
@@ -176,38 +179,14 @@ async function getPhotosets() {
     return all;
 }
 
-async function getPhotoIds(setId, refresh) {
-    const key = `ids_${setId}`;
+async function getPhotosByPrivacy(setId, refresh) {
+    const key = `privacy_${setId}`;
     const cached = readCache(key, refresh);
     if (cached) return cached;
 
-    const all = [];
-    let pages = 1;
-    for (let page = 1; page <= pages; page++) {
-        const data = await flickrCall("flickr.photosets.getPhotos", {
-            photoset_id: setId,
-            page,
-            per_page: 500
-        });
-        if (!data.photoset) throw new Error(`Flickr returned no photos for album ${setId}`);
-        pages = Number(data.photoset.pages) || 1;
-        all.push(...(data.photoset.photo || []).map(photo => photo.id));
-    }
-    writeCache(key, all);
-    return all;
-}
-
-async function getVisibility(photoId, refresh) {
-    const key = `vis_${photoId}`;
-    const cached = readCache(key, refresh);
-    if (cached) return cached;
-
-    const data = await flickrCall("flickr.photos.getInfo", { photo_id: photoId });
-    if (!data.photo?.visibility) {
-        throw new Error(`Flickr returned no visibility data for photo ${photoId}`);
-    }
-    writeCache(key, data.photo.visibility);
-    return data.photo.visibility;
+    const photos = await fetchPhotosByPrivacy(setId, flickrCall);
+    writeCache(key, photos);
+    return photos;
 }
 
 function findCollection(collections, name) {
@@ -234,28 +213,23 @@ async function auditCollection(collection, albumNames, options) {
     for (const { set, collectionPath } of listCollectionAlbums(collection)) {
         const albumName = albumNames.get(set.id) || set.id;
         console.log(`Auditing ${albumName}`);
-        const photoIds = await getPhotoIds(set.id, options.refresh);
-        const photos = [];
+        const photos = await getPhotosByPrivacy(set.id, options.refresh);
 
-        for (const [index, photoId] of photoIds.entries()) {
-            const visibility = await getVisibility(photoId, options.refresh);
-            const privacy = visibilityLabel(visibility);
-            photos.push(privacy);
+        for (const [index, photo] of photos.entries()) {
             detailRows.push([
                 collectionPath,
                 albumName,
-                photoId,
-                `https://www.flickr.com/photos/${config.USER_ID}/${photoId}`,
-                privacy
+                photo.id,
+                `https://www.flickr.com/photos/${config.USER_ID}/${photo.id}`,
+                photo.privacy
             ]);
 
             if ((index + 1) % 25 === 0) {
-                console.log(`  Checked ${index + 1}/${photoIds.length} photos`);
+                console.log(`  Collected ${index + 1}/${photos.length} photos`);
             }
-            await sleep(PER_PHOTO_DELAY_MS);
         }
 
-        const counts = summarizePhotos(photos);
+        const counts = summarizePhotos(photos.map(photo => photo.privacy));
         summaryRows.push([
             collectionPath,
             albumName,
