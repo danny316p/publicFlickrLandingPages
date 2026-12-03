@@ -2,6 +2,7 @@ const fs = require("fs");
 const path = require("path");
 const crypto = require("crypto");
 const { fetchPhotosByPrivacy } = require("./privacy-fetch");
+const { buildOutputFilenames } = require("./privacy-output");
 const {
     parseArgs,
     selectAlbumFromPhotosets,
@@ -251,15 +252,16 @@ async function main(args) {
     const { detailRows, summaryRows } = await auditAlbums(albums, albumNames, options);
 
     const outputDir = __dirname;
+    const outputFiles = buildOutputFilenames(options);
     fs.writeFileSync(
-        path.join(outputDir, "privacy_report.csv"),
+        path.join(outputDir, outputFiles.detail),
         toCsv([["collection", "album", "photo_id", "photo_url", "privacy"], ...detailRows])
     );
     fs.writeFileSync(
-        path.join(outputDir, "album_summary.csv"),
+        path.join(outputDir, outputFiles.summary),
         toCsv([["collection", "album", "total", "public", "friends", "family", "friends_family", "private", "mixed"], ...summaryRows])
     );
-    console.log(`Reports written to ${outputDir}`);
+    console.log(`Reports written to ${path.join(outputDir, outputFiles.detail)} and ${path.join(outputDir, outputFiles.summary)}`);
 }
 
 if (require.main === module) {
