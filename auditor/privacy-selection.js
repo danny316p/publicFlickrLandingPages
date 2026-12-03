@@ -1,5 +1,5 @@
 function parseArgs(args) {
-    let collectionName = "BrickFair VA 2025";
+    let collectionName = null;
     let albumName = null;
     let refresh = false;
 
@@ -50,4 +50,15 @@ function selectAlbums(collection, albumNames, albumName) {
     return selected;
 }
 
-module.exports = { listCollectionAlbums, parseArgs, selectAlbums };
+function selectAlbumFromPhotosets(photosets, albumName) {
+    const matches = photosets.filter(photoset => (photoset.title?._content || photoset.id) === albumName);
+    if (matches.length === 0) {
+        throw new Error(`Album not found: ${albumName}`);
+    }
+    if (matches.length > 1) {
+        throw new Error(`Multiple albums named "${albumName}" found; use --collection to disambiguate`);
+    }
+    return [{ set: matches[0], collectionPath: "" }];
+}
+
+module.exports = { listCollectionAlbums, parseArgs, selectAlbumFromPhotosets, selectAlbums };

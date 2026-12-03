@@ -1,6 +1,10 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const { parseArgs, selectAlbums } = require("./privacy-selection");
+const {
+    parseArgs,
+    selectAlbumFromPhotosets,
+    selectAlbums
+} = require("./privacy-selection");
 
 test("parses an exact album filter alongside the collection and refresh flags", () => {
     assert.deepEqual(parseArgs([
@@ -11,6 +15,15 @@ test("parses an exact album filter alongside the collection and refresh flags", 
         collectionName: "My collection",
         albumName: "My album",
         refresh: true,
+        help: false
+    });
+});
+
+test("does not apply the default collection when only an album is requested", () => {
+    assert.deepEqual(parseArgs(["--album", "My album"]), {
+        collectionName: null,
+        albumName: "My album",
+        refresh: false,
         help: false
     });
 });
@@ -43,5 +56,23 @@ test("reports when the requested album is not in the selected collection", () =>
     assert.throws(
         () => selectAlbums({ title: "Root", set: [] }, new Map(), "Missing"),
         /Album not found in collection "Root": Missing/
+    );
+});
+
+test("selects a globally unique album by exact title when no collection is specified", () => {
+    const album = { id: "album-1", title: { _content: "Gallery" } };
+    assert.deepEqual(selectAlbumFromPhotosets([album], "Gallery"), [
+        { set: album, collectionPath: "" }
+    ]);
+});
+
+test("rejects ambiguous global album titles", () => {
+    const albums = [
+        { id: "album-1", title: { _content: "Gallery" } },
+        { id: "album-2", title: { _content: "Gallery" } }
+    ];
+    assert.throws(
+        () => selectAlbumFromPhotosets(albums, "Gallery"),
+        /Multiple albums named "Gallery" found; use --collection to disambiguate/
     );
 });
