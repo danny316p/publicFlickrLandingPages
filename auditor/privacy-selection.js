@@ -61,14 +61,9 @@ function selectAlbumFromPhotosets(photosets, albumName) {
     return [{ set: matches[0], collectionPath: "" }];
 }
 
-function selectAllPhotosets(photosets) {
-    return photosets.map(set => ({ set, collectionPath: "" }));
-}
-
 module.exports = {
     listCollectionAlbums,
     parseArgs,
     selectAlbumFromPhotosets,
-    selectAlbums,
-    selectAllPhotosets
+    selectAlbums
 };

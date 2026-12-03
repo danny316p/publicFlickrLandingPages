@@ -2,7 +2,6 @@ const test = require("node:test");
 const assert = require("node:assert/strict");
 const {
     parseArgs,
-    selectAllPhotosets,
     selectAlbumFromPhotosets,
     selectAlbums
 } = require("./privacy-selection");
@@ -85,12 +84,4 @@ test("rejects ambiguous global album titles", () => {
         () => selectAlbumFromPhotosets(albums, "Gallery"),
         /Multiple albums named "Gallery" found; use --collection to disambiguate/
     );
-});
-
-test("selects all account albums without a collection scope", () => {
-    const photosets = [{ id: "album-1" }, { id: "album-2" }];
-    assert.deepEqual(selectAllPhotosets(photosets), [
-        { set: photosets[0], collectionPath: "" },
-        { set: photosets[1], collectionPath: "" }
-    ]);
 });
