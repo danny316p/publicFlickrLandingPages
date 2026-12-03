@@ -2,12 +2,12 @@ const fs = require("fs");
 const path = require("path");
 const crypto = require("crypto");
 const { fetchPhotosByPrivacy } = require("./privacy-fetch");
+const { parseArgs, selectAlbums } = require("./privacy-selection");
 const {
     summarizePhotos,
     toCsv
 } = require("./privacy-report");
 
-const DEFAULT_COLLECTION_NAME = "BrickFair VA 2025";
 const CACHE_DIR = path.join(__dirname, ".cache_privacy");
 const CACHE_TTL_MS = 24 * 60 * 60 * 1000;
 const COLLECTION_DELAY_MS = 3000;
@@ -16,35 +16,10 @@ let config;
 let oauth;
 let token;
 
-function parseArgs(args) {
-    let collectionName = DEFAULT_COLLECTION_NAME;
-    let refresh = false;
-
-    for (let index = 0; index < args.length; index++) {
-        const arg = args[index];
-        if (arg === "--help" || arg === "-h") {
-            return { help: true };
-        }
-        if (arg === "--refresh") {
-            refresh = true;
-            continue;
-        }
-        if (arg === "--collection") {
-            collectionName = args[++index];
-            if (!collectionName || collectionName.startsWith("--")) {
-                throw new Error("--collection requires a collection name");
-            }
-            continue;
-        }
-        throw new Error(`Unknown argument: ${arg}`);
-    }
-
-    return { collectionName, refresh, help: false };
-}
-
 function printHelp() {
-    console.log("Usage: node auditor/audit_privacy.js [--collection NAME] [--refresh]");
-    console.log(`Defaults to the "${DEFAULT_COLLECTION_NAME}" collection.`);
+    console.log("Usage: node auditor/audit_privacy.js [--collection NAME] [--album NAME] [--refresh]");
+    console.log('Defaults to the "BrickFair VA 2025" collection.');
+    console.log("--album audits only the exact matching album title within the selected collection.");
     console.log("--refresh ignores cached Flickr data and fetches it again.");
 }
 
@@ -198,19 +173,11 @@ function findCollection(collections, name) {
     return null;
 }
 
-function listCollectionAlbums(collection, collectionPath = collection.title) {
-    const albums = (collection.set || []).map(set => ({ set, collectionPath }));
-    for (const nested of collection.collection || []) {
-        albums.push(...listCollectionAlbums(nested, `${collectionPath} / ${nested.title}`));
-    }
-    return albums;
-}
-
 async function auditCollection(collection, albumNames, options) {
     const detailRows = [];
     const summaryRows = [];
 
-    for (const { set, collectionPath } of listCollectionAlbums(collection)) {
+    for (const { set, collectionPath } of selectAlbums(collection, albumNames, options.albumName)) {
         const albumName = albumNames.get(set.id) || set.id;
         console.log(`Auditing ${albumName}`);
         const photos = await getPhotosByPrivacy(set.id, options.refresh);
