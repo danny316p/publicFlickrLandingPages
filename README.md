@@ -56,9 +56,11 @@ provided, the album is matched only within that collection. With `--album`
 alone, the auditor searches all your albums; if multiple albums share that
 title, specify `--collection` to disambiguate. Running without either scope
 prints usage and does not start an audit. In unscoped album reports, the
-collection column is blank. It writes
-`auditor/privacy_report.csv` with per-photo visibility and
-`auditor/album_summary.csv` with per-album counts.
+collection column is blank. Report filenames include the supplied scope, for
+example `auditor/privacy_report_collection-My-Collection-<id>_album-My-Album-<id>.csv`
+and the matching `album_summary_...csv`; the suffix keeps similarly named
+scopes distinct. The detail report contains per-photo visibility, and the
+summary report contains per-album counts.
 Nested collections are included, with their full collection path in the reports.
 Cached album/photo data is reused for up to 24 hours to resume large audits; pass
 `--refresh` to refetch it. Each run rebuilds both reports from every photo, so
