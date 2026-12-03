@@ -5,7 +5,8 @@ const { fetchPhotosByPrivacy } = require("./privacy-fetch");
 const {
     parseArgs,
     selectAlbumFromPhotosets,
-    selectAlbums
+    selectAlbums,
+    selectAllPhotosets
 } = require("./privacy-selection");
 const {
     summarizePhotos,
@@ -13,7 +14,6 @@ const {
 } = require("./privacy-report");
 
 const CACHE_DIR = path.join(__dirname, ".cache_privacy");
-const DEFAULT_COLLECTION_NAME = "BrickFair VA 2025";
 const CACHE_TTL_MS = 24 * 60 * 60 * 1000;
 const COLLECTION_DELAY_MS = 3000;
 const MAX_ATTEMPTS = 5;
@@ -23,7 +23,7 @@ let token;
 
 function printHelp() {
     console.log("Usage: node auditor/audit_privacy.js [--collection NAME] [--album NAME] [--refresh]");
-    console.log('Defaults to the "BrickFair VA 2025" collection.');
+    console.log("Without --collection or --album, audits all account albums.");
     console.log("--album audits one exact album title; without --collection, searches all albums.");
     console.log("If album titles are ambiguous globally, specify --collection to disambiguate.");
     console.log("--refresh ignores cached Flickr data and fetches it again.");
@@ -229,7 +229,10 @@ async function main(args) {
     loadConfig();
     fs.mkdirSync(CACHE_DIR, { recursive: true });
 
-    const [collections, photosets] = await Promise.all([getCollections(), getPhotosets()]);
+    const [collections, photosets] = await Promise.all([
+        options.collectionName ? getCollections() : Promise.resolve([]),
+        getPhotosets()
+    ]);
     const albumNames = new Map(photosets.map(photoset => [
         photoset.id,
         photoset.title?._content || photoset.id
@@ -246,12 +249,8 @@ async function main(args) {
         albums = selectAlbumFromPhotosets(photosets, options.albumName);
         console.log(`Auditing album: ${options.albumName}`);
     } else {
-        const collection = findCollection(collections, DEFAULT_COLLECTION_NAME);
-        if (!collection) {
-            throw new Error(`Collection not found: ${DEFAULT_COLLECTION_NAME}`);
-        }
-        albums = selectAlbums(collection, albumNames, null);
-        console.log(`Auditing collection: ${collection.title}`);
+        albums = selectAllPhotosets(photosets);
+        console.log("Auditing all account albums");
     }
     const { detailRows, summaryRows } = await auditAlbums(albums, albumNames, options);
 
