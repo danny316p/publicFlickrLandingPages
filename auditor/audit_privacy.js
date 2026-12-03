@@ -2,13 +2,18 @@ const fs = require("fs");
 const path = require("path");
 const crypto = require("crypto");
 const { fetchPhotosByPrivacy } = require("./privacy-fetch");
-const { parseArgs, selectAlbums } = require("./privacy-selection");
+const {
+    parseArgs,
+    selectAlbumFromPhotosets,
+    selectAlbums
+} = require("./privacy-selection");
 const {
     summarizePhotos,
     toCsv
 } = require("./privacy-report");
 
 const CACHE_DIR = path.join(__dirname, ".cache_privacy");
+const DEFAULT_COLLECTION_NAME = "BrickFair VA 2025";
 const CACHE_TTL_MS = 24 * 60 * 60 * 1000;
 const COLLECTION_DELAY_MS = 3000;
 const MAX_ATTEMPTS = 5;
@@ -19,7 +24,8 @@ let token;
 function printHelp() {
     console.log("Usage: node auditor/audit_privacy.js [--collection NAME] [--album NAME] [--refresh]");
     console.log('Defaults to the "BrickFair VA 2025" collection.');
-    console.log("--album audits only the exact matching album title within the selected collection.");
+    console.log("--album audits one exact album title; without --collection, searches all albums.");
+    console.log("If album titles are ambiguous globally, specify --collection to disambiguate.");
     console.log("--refresh ignores cached Flickr data and fetches it again.");
 }
 
@@ -173,11 +179,11 @@ function findCollection(collections, name) {
     return null;
 }
 
-async function auditCollection(collection, albumNames, options) {
+async function auditAlbums(albums, albumNames, options) {
     const detailRows = [];
     const summaryRows = [];
 
-    for (const { set, collectionPath } of selectAlbums(collection, albumNames, options.albumName)) {
+    for (const { set, collectionPath } of albums) {
         const albumName = albumNames.get(set.id) || set.id;
         console.log(`Auditing ${albumName}`);
         const photos = await getPhotosByPrivacy(set.id, options.refresh);
@@ -224,17 +230,30 @@ async function main(args) {
     fs.mkdirSync(CACHE_DIR, { recursive: true });
 
     const [collections, photosets] = await Promise.all([getCollections(), getPhotosets()]);
-    const collection = findCollection(collections, options.collectionName);
-    if (!collection) {
-        throw new Error(`Collection not found: ${options.collectionName}`);
-    }
-
     const albumNames = new Map(photosets.map(photoset => [
         photoset.id,
         photoset.title?._content || photoset.id
     ]));
-    console.log(`Auditing collection: ${collection.title}`);
-    const { detailRows, summaryRows } = await auditCollection(collection, albumNames, options);
+    let albums;
+    if (options.collectionName) {
+        const collection = findCollection(collections, options.collectionName);
+        if (!collection) {
+            throw new Error(`Collection not found: ${options.collectionName}`);
+        }
+        albums = selectAlbums(collection, albumNames, options.albumName);
+        console.log(`Auditing collection: ${collection.title}`);
+    } else if (options.albumName) {
+        albums = selectAlbumFromPhotosets(photosets, options.albumName);
+        console.log(`Auditing album: ${options.albumName}`);
+    } else {
+        const collection = findCollection(collections, DEFAULT_COLLECTION_NAME);
+        if (!collection) {
+            throw new Error(`Collection not found: ${DEFAULT_COLLECTION_NAME}`);
+        }
+        albums = selectAlbums(collection, albumNames, null);
+        console.log(`Auditing collection: ${collection.title}`);
+    }
+    const { detailRows, summaryRows } = await auditAlbums(albums, albumNames, options);
 
     const outputDir = __dirname;
     fs.writeFileSync(
