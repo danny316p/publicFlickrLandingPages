@@ -49,13 +49,14 @@ npm install --prefix auditor
 node auditor/audit_privacy.js
 ```
 
-The auditor uses the Flickr credentials in `secrets/config.js`. With no scope
-flags, it audits all account albums. Select a collection with
-`--collection "Collection name"`, or audit only one exact album title within
-that collection with `--album "Album name"`. Use `--album` without
-`--collection` to find an exact album title across all your albums; if multiple
-albums share that title, specify `--collection` to disambiguate. In unscoped
-reports, the collection column is blank. It writes
+The auditor uses the Flickr credentials in `secrets/config.js`. Specify a scope
+to run an audit: use `--collection "Collection name"` to audit a collection, or
+`--album "Album name"` to audit one exact album title. When both flags are
+provided, the album is matched only within that collection. With `--album`
+alone, the auditor searches all your albums; if multiple albums share that
+title, specify `--collection` to disambiguate. Running without either scope
+prints usage and does not start an audit. In unscoped album reports, the
+collection column is blank. It writes
 `auditor/privacy_report.csv` with per-photo visibility and
 `auditor/album_summary.csv` with per-album counts.
 Nested collections are included, with their full collection path in the reports.

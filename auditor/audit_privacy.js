@@ -5,8 +5,7 @@ const { fetchPhotosByPrivacy } = require("./privacy-fetch");
 const {
     parseArgs,
     selectAlbumFromPhotosets,
-    selectAlbums,
-    selectAllPhotosets
+    selectAlbums
 } = require("./privacy-selection");
 const {
     summarizePhotos,
@@ -23,7 +22,7 @@ let token;
 
 function printHelp() {
     console.log("Usage: node auditor/audit_privacy.js [--collection NAME] [--album NAME] [--refresh]");
-    console.log("Without --collection or --album, audits all account albums.");
+    console.log("Specify --collection or --album to choose what to audit.");
     console.log("--album audits one exact album title; without --collection, searches all albums.");
     console.log("If album titles are ambiguous globally, specify --collection to disambiguate.");
     console.log("--refresh ignores cached Flickr data and fetches it again.");
@@ -222,7 +221,7 @@ async function auditAlbums(albums, albumNames, options) {
 
 async function main(args) {
     const options = parseArgs(args);
-    if (options.help) {
+    if (options.help || (!options.collectionName && !options.albumName)) {
         printHelp();
         return;
     }
@@ -248,9 +247,6 @@ async function main(args) {
     } else if (options.albumName) {
         albums = selectAlbumFromPhotosets(photosets, options.albumName);
         console.log(`Auditing album: ${options.albumName}`);
-    } else {
-        albums = selectAllPhotosets(photosets);
-        console.log("Auditing all account albums");
     }
     const { detailRows, summaryRows } = await auditAlbums(albums, albumNames, options);
 
