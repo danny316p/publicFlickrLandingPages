@@ -73,3 +73,15 @@ Run the focused report tests with:
 ```sh
 npm test --prefix auditor
 ```
+## Convert Discord Markdown to HTML
+
+Convert Discord Markdown from `convert-sitemap-to-discord.js` to restricted
+HTML using only links, bold text, and line breaks:
+
+```sh
+node convert-discord-to-html.js discord.md
+node convert-discord-to-html.js discord.md --output discord.html
+```
+
+The converter supports headings, bold text, links, and list items; unsafe link
+schemes are rendered as plain text.
