@@ -77,7 +77,7 @@ function convert(markdown) {
         const heading = line.match(/^\s{0,3}#{1,6}\s+(.*)$/);
         if (heading) return `<b>${renderInline(heading[1])}</b><br />`;
         const listItem = line.match(/^\s*[-*+]\s+(.*)$/);
-        if (listItem) return `• ${renderInline(listItem[1])}<br />`;
+        if (listItem) return `${renderInline(listItem[1])}<br />`;
         return line ? `${renderInline(line)}<br />` : "<br />";
     }).join("\n");
 }
