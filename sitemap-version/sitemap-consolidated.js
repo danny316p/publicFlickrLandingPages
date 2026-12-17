@@ -217,9 +217,7 @@ const realId = id => id.split("-").pop();
 const baseUser = u => u.pathAlias || u.nsid;
 const albumUrl = id => `https://www.flickr.com/photos/${USER_ID}/albums/${id}`;
 const collectionUrl = (id, u) => `https://www.flickr.com/photos/${baseUser(u)}/collections/${realId(id)}`;
-const collectionsUrl = (u) => HAS_COLLECTION_ID
-    ? collectionUrl(COLLECTION_ID, u)
-    : `https://www.flickr.com/photos/${baseUser(u)}/collections`;
+const collectionsUrl = (u) => `https://www.flickr.com/photos/${baseUser(u)}/collections`;
 const albumsUrl = (u) => `https://www.flickr.com/photos/${baseUser(u)}/albums`;
 const photosUrl = (u) => `https://www.flickr.com/photos/${baseUser(u)}`;
 const countLabel = (count, singular) =>
