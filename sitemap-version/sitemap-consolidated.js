@@ -1143,28 +1143,90 @@ function buildHTML(collections, user, totals, photosets, preset) {
                 // applied the filter to the meta tags; this just makes the
                 // page's UI consistent with the shared link.
                 const PRESET = ${presetJSON};
+                const EXPANDED_PARAM = "expanded";
+                let isInitializing = true;
+
+                function getCollections() {
+                    return Array.from(document.querySelectorAll(".collection"));
+                }
+
+                function setCollectionExpanded(collection, expanded) {
+                    collection.classList.toggle("open", expanded);
+                    const indicator = collection.querySelector(":scope > .collection-header span:last-child");
+                    if (indicator) indicator.textContent = expanded ? "[-]" : "[+]";
+                }
+
+                function encodeExpandedState() {
+                    const collections = getCollections();
+                    const bytes = new Uint8Array(Math.ceil(collections.length / 8));
+                    collections.forEach((collection, index) => {
+                        if (collection.classList.contains("open")) {
+                            bytes[Math.floor(index / 8)] |= 1 << (index % 8);
+                        }
+                    });
+
+                    let binary = "";
+                    bytes.forEach(byte => binary += String.fromCharCode(byte));
+                    return btoa(binary)
+                        .split("+").join("-")
+                        .split("/").join("_")
+                        .replace(/=+$/g, "");
+                }
+
+                function applyExpandedState(encoded) {
+                    if (!/^[A-Za-z0-9_-]*$/.test(encoded)) return false;
+
+                    try {
+                        const base64 = encoded
+                            .split("-").join("+")
+                            .split("_").join("/");
+                        const binary = atob(base64 + "=".repeat((4 - base64.length % 4) % 4));
+                        const collections = getCollections();
+                        if (binary.length !== Math.ceil(collections.length / 8)) return false;
+
+                        collections.forEach((collection, index) => {
+                            const expanded = (binary.charCodeAt(Math.floor(index / 8)) & (1 << (index % 8))) !== 0;
+                            setCollectionExpanded(collection, expanded);
+                        });
+                        return true;
+                    } catch (error) {
+                        return false;
+                    }
+                }
+
+                function applyDefaultExpandedState() {
+                    getCollections().forEach(collection => {
+                        setCollectionExpanded(collection, collection.querySelectorAll(".album-card:not(.hidden)").length > 0);
+                    });
+                }
+
+                function updateExpandedState(addHistoryEntry) {
+                    const url = new URL(window.location.href);
+                    url.searchParams.set(EXPANDED_PARAM, encodeExpandedState());
+                    const updatedUrl = url.pathname + url.search + url.hash;
+                    if (addHistoryEntry) {
+                        history.pushState({}, "", updatedUrl);
+                    } else {
+                        history.replaceState({}, "", updatedUrl);
+                    }
+                }
 
                 function toggle(header) {
                     const col = header.parentElement;
                     col.classList.toggle("open");
                     const indicator = header.querySelector("span:last-child");
                     if(indicator) indicator.textContent = col.classList.contains("open") ? "[-]" : "[+]";
+                    updateExpandedState(true);
                 }
 
                 function expandAll() {
-                    document.querySelectorAll(".collection").forEach(c => {
-                        c.classList.add("open");
-                        const i = c.querySelector(".collection-header span:last-child");
-                        if(i) i.textContent = "[-]";
-                    });
+                    getCollections().forEach(collection => setCollectionExpanded(collection, true));
+                    updateExpandedState(true);
                 }
 
                 function collapseAll() {
-                    document.querySelectorAll(".collection").forEach(c => {
-                        c.classList.remove("open");
-                        const i = c.querySelector(".collection-header span:last-child");
-                        if(i) i.textContent = "[+]";
-                    });
+                    getCollections().forEach(collection => setCollectionExpanded(collection, false));
+                    updateExpandedState(true);
                 }
 
                 function setView(v) {
@@ -1325,6 +1387,8 @@ function buildHTML(collections, user, totals, photosets, preset) {
                         }
                     });
 
+                    if (!isInitializing) updateExpandedState(false);
+
                     // Show/hide clear filters button
                     const clearBtn = document.getElementById("clearFilters");
                     const hasFilters = q || min > 0 || vid;
@@ -1465,6 +1529,7 @@ function buildHTML(collections, user, totals, photosets, preset) {
 
                 (function() {
                     const p = new URLSearchParams(window.location.search);
+                    const expandedState = p.get(EXPANDED_PARAM);
                     const view = p.get("view") || localStorage.getItem("view") || "grid";
                     setView(view);
 
@@ -1495,7 +1560,18 @@ function buildHTML(collections, user, totals, photosets, preset) {
                     }
 
                     filter();
+                    if (expandedState !== null) {
+                        applyExpandedState(expandedState);
+                    }
+                    isInitializing = false;
                 })();
+
+                window.addEventListener("popstate", function() {
+                    const expandedState = new URLSearchParams(window.location.search).get(EXPANDED_PARAM);
+                    if (expandedState === null || !applyExpandedState(expandedState)) {
+                        applyDefaultExpandedState();
+                    }
+                });
             </script>
         </body>
         </html>`;
