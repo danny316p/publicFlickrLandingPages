@@ -217,8 +217,13 @@ const realId = id => id.split("-").pop();
 const baseUser = u => u.pathAlias || u.nsid;
 const albumUrl = id => `https://www.flickr.com/photos/${USER_ID}/albums/${id}`;
 const collectionUrl = (id, u) => `https://www.flickr.com/photos/${baseUser(u)}/collections/${realId(id)}`;
+const collectionsUrl = (u) => `https://www.flickr.com/photos/${baseUser(u)}/collections`;
+const albumsUrl = (u) => `https://www.flickr.com/photos/${baseUser(u)}/albums`;
+const photosUrl = (u) => `https://www.flickr.com/photos/${baseUser(u)}`;
 const countLabel = (count, singular) =>
     `${count.toLocaleString()} ${count === 1 ? singular : `${singular}s`}`;
+const linkedCountLabel = (count, singular, url) =>
+    `${count.toLocaleString()} <a href="${url}" target="_blank" rel="noopener noreferrer">${count === 1 ? singular : `${singular}s`}</a>`;
 
 function avatarUrl(user) {
     if (!user.iconserver || parseInt(user.iconserver) === 0)
@@ -1090,9 +1095,9 @@ function buildHTML(collections, user, totals, photosets, preset) {
                     <a href="https://www.flickr.com/photos/${baseUser(user)}" target="_blank">${name}</a>'s
                     <a href="https://www.flickr.com/">Flickr</a> sitemap
                     <div class="meta">
-                        ${countLabel(totals.collections, "collection")} •
-                        ${countLabel(totals.albums, "album")} •
-                        ${countLabel(totals.photos, "photo")}
+                        ${linkedCountLabel(totals.collections, "collection", collectionsUrl(user))} •
+                        ${linkedCountLabel(totals.albums, "album", albumsUrl(user))} •
+                        ${linkedCountLabel(totals.photos, "photo", photosUrl(user))}
                         <span class="shortcut-hint">| (Ctrl+F or / to search)</span>
                     </div>
                 </div>
