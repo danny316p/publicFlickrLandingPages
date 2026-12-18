@@ -3,6 +3,7 @@ const path = require("path");
 const fetch = require("node-fetch");
 const OAuth = require("oauth-1.0a");
 const crypto = require("crypto");
+const { getSourceCommit, renderGenerationFooter } = require("./sitemap-footer");
 
 // ---------- CONFIG ----------
 var config_consts = require("../secrets/config.js");
@@ -418,7 +419,7 @@ function filterLabel(preset) {
 }
 
 // ---------- HTML ----------
-function buildHTML(collections, user, totals, photosets, preset) {
+function buildHTML(collections, user, totals, photosets, preset, generationFooter) {
     const name = user.realname || user.username;
     const avatar = avatarUrl(user);
 
@@ -676,6 +677,12 @@ function buildHTML(collections, user, totals, photosets, preset) {
                     pointer-events: none;
                 }
                 .collection{margin:10px}
+                .generation-footer {
+                    color: #666;
+                    font-size: 0.8em;
+                    padding: 16px 10px;
+                    text-align: center;
+                }
                 .collection-header{
                     background:#fff;
                     padding:10px;
@@ -1497,6 +1504,7 @@ function buildHTML(collections, user, totals, photosets, preset) {
                     filter();
                 })();
             </script>
+            ${generationFooter}
         </body>
         </html>`;
 }
@@ -1504,6 +1512,7 @@ function buildHTML(collections, user, totals, photosets, preset) {
 // ---------- MAIN ----------
 (async () => {
     try {
+        const sourceCommit = getSourceCommit();
         console.log(`🔧 Running in ${mode.toUpperCase()} mode`);
         if (FAST_MODE) console.log("⚡ Fast mode enabled; using Flickr's reported media totals without deduplication");
         console.log(`📁 Cache directory: ${CACHE_DIR}`);
@@ -1550,8 +1559,16 @@ function buildHTML(collections, user, totals, photosets, preset) {
 
         // Collection-specific output is a single, unfiltered sitemap.
         const presetsToGenerate = HAS_COLLECTION_ID ? [DEFAULT_PRESET] : PRESETS;
+        const generationFooter = renderGenerationFooter(new Date(), sourceCommit);
         presetsToGenerate.forEach(preset => {
-            const html = buildHTML(tree, user, totals, HAS_COLLECTION_ID ? [] : photosets, preset);
+            const html = buildHTML(
+                tree,
+                user,
+                totals,
+                HAS_COLLECTION_ID ? [] : photosets,
+                preset,
+                generationFooter
+            );
             const outputFile = preset.name === "all"
                 ? `sitemap-${suffix}.html`
                 : `sitemap-${suffix}-${preset.name}.html`;
