@@ -3,6 +3,7 @@ const path = require("path");
 const fetch = require("node-fetch");
 const OAuth = require("oauth-1.0a");
 const crypto = require("crypto");
+const { createFlickrClient, getCachedCollections } = require("./flickr-api");
 const { getSourceCommit, renderGenerationFooter } = require("./sitemap-footer");
 
 // ---------- CONFIG ----------
@@ -83,45 +84,24 @@ function setupOAuth() {
 }
 
 // ---------- API ----------
-async function flickrCall(method, params = {}) {
-    const url = "https://www.flickr.com/services/rest/";
-    const full = new URL(url);
-    full.searchParams.set("method", method);
-    full.searchParams.set("api_key", API_KEY);
-    full.searchParams.set("format", "json");
-    full.searchParams.set("nojsoncallback", "1");
-
-    Object.entries(params).forEach(([k, v]) => full.searchParams.set(k, v));
-
-    let headers = {};
-
-    if (mode === "private") {
+const flickrCall = createFlickrClient({
+    apiKey: API_KEY,
+    privateMode: mode === "private",
+    fetchImpl: fetch,
+    signRequest(request) {
         setupOAuth();
-        const req = {
-            url,
-            method: "GET",
-            data: {
-                method,
-                format: "json",
-                nojsoncallback: "1",
-                ...params
-            }
-        };
-        const authHeaders = oauth.toHeader(oauth.authorize(req, token));
-        headers = authHeaders;
+        return oauth.toHeader(oauth.authorize(request, token));
     }
-
-    return (await fetch(full, { headers })).json();
-}
+});
 
 // ---------- FETCH ----------
 async function getCollections() {
-    const c = readCache("collections");
-    if (c) return c;
-    const d = await flickrCall("flickr.collections.getTree", { user_id: USER_ID });
-    const result = d.collections ? d.collections.collection : [];
-    writeCache("collections", result);
-    return result;
+    return getCachedCollections({
+        readCache,
+        writeCache,
+        flickrCall,
+        userId: USER_ID
+    });
 }
 
 async function getPhotosets() {
@@ -1582,7 +1562,7 @@ function buildHTML(collections, user, totals, photosets, preset, generationFoote
         console.log(`   ${countLabel(totals.collections, "collection")}, ${countLabel(totals.albums, "album")}, ${countLabel(totals.photos, "photo")}`);
         console.log(`   Cache TTL: ${CACHE_TTL / (1000 * 60 * 60 * 24)} days`);
     } catch (error) {
-        console.error("❌ Error:", error.message);
+        console.log("❌ Error:", error.message);
         process.exit(1);
     }
 })();
