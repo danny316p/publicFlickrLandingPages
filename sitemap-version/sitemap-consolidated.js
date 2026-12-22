@@ -117,7 +117,10 @@ async function flickrCall(method, params = {}) {
 // ---------- FETCH ----------
 async function getCollections() {
     const c = readCache("collections");
-    if (c) return c;
+    if (c) {
+        console.log(`   Using Cached collections data`);
+        return c;
+    }
     const d = await flickrCall("flickr.collections.getTree", { user_id: USER_ID });
     const result = d.collections ? d.collections.collection : [];
     writeCache("collections", result);
@@ -1580,7 +1583,7 @@ function buildHTML(collections, user, totals, photosets, preset, generationFoote
         });
 
         console.log(`   ${countLabel(totals.collections, "collection")}, ${countLabel(totals.albums, "album")}, ${countLabel(totals.photos, "photo")}`);
-        console.log(`   Cache TTL: ${CACHE_TTL / (1000 * 60 * 60 * 24)} days`);
+        console.log(`   Configured Cache TTL: ${CACHE_TTL / (1000 * 60 * 60 * 24)} days`);
     } catch (error) {
         console.error("❌ Error:", error.message);
         process.exit(1);
