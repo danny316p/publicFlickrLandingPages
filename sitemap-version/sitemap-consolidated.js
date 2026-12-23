@@ -1560,7 +1560,7 @@ function buildHTML(collections, user, totals, photosets, preset, generationFoote
         });
 
         console.log(`   ${countLabel(totals.collections, "collection")}, ${countLabel(totals.albums, "album")}, ${countLabel(totals.photos, "photo")}`);
-        console.log(`   Cache TTL: ${CACHE_TTL / (1000 * 60 * 60 * 24)} days`);
+        console.log(`   Configured Cache TTL: ${CACHE_TTL / (1000 * 60 * 60 * 24)} days`);
     } catch (error) {
         console.log("❌ Error:", error.message);
         process.exit(1);
