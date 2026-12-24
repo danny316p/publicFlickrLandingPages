@@ -1,5 +1,21 @@
 #!/usr/bin/env node
 
+const { DEPLOY_USAGE, parseDeployArgs } = require("./cli-args");
+
+let cliArgs;
+try {
+    cliArgs = parseDeployArgs(process.argv.slice(2));
+} catch (error) {
+    console.error(`Error: ${error.message}`);
+    console.error(DEPLOY_USAGE);
+    process.exit(1);
+}
+
+if (cliArgs.help) {
+    console.log(DEPLOY_USAGE);
+    process.exit(0);
+}
+
 const fs = require("fs");
 const path = require("path");
 const { spawnSync } = require("child_process");
@@ -10,7 +26,7 @@ const PRESETS = require("../secrets/sitemap-presets.js");
 const DEPLOY_CONFIG = require("../secrets/sitemap-deploy.js");
 
 // Resolve deploy directory: CLI arg > env var > secrets config
-const DEPLOY_DIR = process.argv[2]
+const DEPLOY_DIR = cliArgs.deployDir
     || process.env.DEPLOY_DIR
     || DEPLOY_CONFIG.deployDir;
 
@@ -27,7 +43,7 @@ const SOURCE_DIR = DEPLOY_CONFIG.sourceDir || __dirname;
 
 // Path to the generator script (relative to this script's directory)
 const GENERATOR_SCRIPT = path.join(__dirname, "sitemap-consolidated.js");
-const SHOW_UNPROCESSED_VIDEOS = process.argv.includes("--show-unprocessed-videos");
+const SHOW_UNPROCESSED_VIDEOS = cliArgs.showUnprocessedVideos;
 
 // Commit message used by the git commit step
 const COMMIT_MESSAGE = "Update Flickr sitemaps";

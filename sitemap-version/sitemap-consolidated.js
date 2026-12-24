@@ -1,3 +1,19 @@
+const { GENERATOR_USAGE, parseGeneratorArgs } = require("./cli-args");
+
+let cliArgs;
+try {
+    cliArgs = parseGeneratorArgs(process.argv.slice(2));
+} catch (error) {
+    console.error(`Error: ${error.message}`);
+    console.error(GENERATOR_USAGE);
+    process.exit(1);
+}
+
+if (cliArgs.help) {
+    console.log(GENERATOR_USAGE);
+    process.exit(0);
+}
+
 const fs = require("fs");
 const path = require("path");
 const fetch = require("node-fetch");
@@ -32,9 +48,9 @@ const DEFAULT_PRESET = {
 
 // Determine mode from filename or environment
 const mode = process.env.FLICKR_MODE ||
-             (process.argv.includes("--private") ? "private" : "public");
+             (cliArgs.privateMode ? "private" : "public");
 const suffix = mode;
-const FAST_MODE = process.argv.includes("--fast");
+const FAST_MODE = cliArgs.fast;
 
 // ---------- SEPARATE CACHE DIRS PER MODE ----------
 const BASE_CACHE_DIR = path.join(__dirname, ".cache");
@@ -42,8 +58,8 @@ const BASE_CACHE_DIR = path.join(__dirname, ".cache");
 const safeUserId = USER_ID.replace(/[^a-zA-Z0-9]/g, '_');
 const CACHE_DIR = path.join(BASE_CACHE_DIR, mode, safeUserId);
 const CACHE_TTL = 1000 * 60 * 60 * 24 * 7;
-const FORCE_REFRESH = process.argv.includes("--refresh");
-const SHOW_UNPROCESSED_VIDEOS = process.argv.includes("--show-unprocessed-videos");
+const FORCE_REFRESH = cliArgs.refresh;
+const SHOW_UNPROCESSED_VIDEOS = cliArgs.showUnprocessedVideos;
 
 if (!fs.existsSync(CACHE_DIR)) fs.mkdirSync(CACHE_DIR, { recursive: true });
 
