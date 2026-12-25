@@ -628,7 +628,7 @@ function buildHTML(collections, user, totals, photosets, preset, generationFoote
                         flex-wrap: wrap;
                     }
                     .header-extras {
-                        flex: 1 0 100%;
+                        flex: 1 0 calc(100% - 58px);
                         max-width: none;
                         justify-content: flex-start;
                         margin-left: 58px;
