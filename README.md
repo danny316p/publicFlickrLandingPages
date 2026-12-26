@@ -3,21 +3,25 @@ For handling public landing and navigation pages for my Flickr albums
 
 ## Generate Flickr sitemaps
 
-Run the consolidated generator to create sitemap HTML for every configured preset in public mode:
+Run the consolidated generator to create sitemap HTML for every configured preset:
 
 ```sh
 node sitemap-version/sitemap-consolidated.js
+node sitemap-version/sitemap-consolidated.js --help
 ```
 
-Add `--private` to generate private-mode sitemaps, `--refresh` to refresh cached Flickr data, or `--show-unprocessed-videos` to include unprocessed video counts after normal video counts in album and collection metadata. Unprocessed video labels are hidden by default. The display flag applies to every preset generated in that run.
+The default mode is public, cached Flickr data is reused, standard (deduplicated) media counts are calculated, and unprocessed video labels are hidden. Use `--private` for private-mode sitemaps, `--refresh` to ignore cached data, `--fast` to use Flickr's reported media totals without deduplication, or `--show-unprocessed-videos` to include unprocessed video counts after normal video counts in album and collection metadata. The display flag applies to every preset generated in that run. `FLICKR_MODE` overrides the mode selected by `--private`.
 
 Each generated sitemap includes its UTC generation time and the full Git commit hash of the source checkout.
 
-When using the deployment script, pass `--show-unprocessed-videos` after the optional deploy-directory argument to enable the labels in all generated modes and presets:
+The deployment script accepts an optional deploy directory, followed by supported options. Its directory defaults to `DEPLOY_DIR`, then `deployDir` in `secrets/sitemap-deploy.js`; `DEPLOY_MODES` overrides configured modes. Deployment always regenerates sitemaps with `--refresh`.
 
 ```sh
 node sitemap-version/deploy-sitemaps.js <deploy-directory> --show-unprocessed-videos
+node sitemap-version/deploy-sitemaps.js --help
 ```
+
+Unprocessed video labels are hidden by default and can be enabled for every generated mode and preset with `--show-unprocessed-videos`.
 
 ## Convert a sitemap to Discord Markdown
 
