@@ -631,8 +631,17 @@ function buildHTML(collections, user, totals, photosets, preset, generationFoote
                         flex: 1 0 calc(100% - 58px);
                         max-width: none;
                         justify-content: flex-start;
+                        align-items: center;
+                        gap: 4px 8px;
                         margin-left: 58px;
                         text-align: left;
+                    }
+                    .header-links,
+                    .header-socials {
+                        gap: 6px;
+                    }
+                    .shortcut-hint {
+                        display: none;
                     }
                 }
                 .controls{
