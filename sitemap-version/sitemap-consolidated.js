@@ -643,6 +643,19 @@ function buildHTML(collections, user, totals, photosets, preset, generationFoote
                     .shortcut-hint {
                         display: none;
                     }
+                    .filter-group {
+                        flex-wrap: wrap;
+                    }
+                    .filter-group #search {
+                        flex: 1 1 100px;
+                        min-width: 0;
+                    }
+                    .filter-group #minPhotos {
+                        width: 9ch;
+                    }
+                    .filter-group label {
+                        white-space: nowrap;
+                    }
                 }
                 .controls{
                     display:flex;
@@ -1103,7 +1116,7 @@ function buildHTML(collections, user, totals, photosets, preset, generationFoote
 
             <div class="controls" id="controls">
                 <!-- Filter inputs group -->
-                <div class="boxed-group">
+                <div class="boxed-group filter-group">
                     <input id="search" placeholder="Search">
                     <input id="minPhotos" type="number" placeholder="Min photos">
                     <label><input type="checkbox" id="hasVideos"> has video</label>
@@ -1472,7 +1485,7 @@ function buildHTML(collections, user, totals, photosets, preset, generationFoote
                     const vid = p.has("hasVideos") ? p.get("hasVideos") === "1" : PRESET.hasVideos;
 
                     document.getElementById("search").value = q || "";
-                    document.getElementById("minPhotos").value = min || "";
+                    document.getElementById("minPhotos").value = Number(min) > 0 ? min : "";
                     document.getElementById("hasVideos").checked = !!vid;
 
                     // If the preset requests hidden controls and the URL
