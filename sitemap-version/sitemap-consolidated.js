@@ -632,7 +632,7 @@ function buildHTML(collections, user, totals, photosets, preset, generationFoote
                         max-width: none;
                         justify-content: flex-start;
                         align-items: center;
-                        gap: 4px 8px;
+                        gap: 2px 8px;
                         margin-left: 58px;
                         text-align: left;
                     }
