@@ -626,13 +626,14 @@ function buildHTML(collections, user, totals, photosets, preset, generationFoote
                 @media (max-width: 700px) {
                     .header {
                         flex-wrap: wrap;
+                        row-gap: 4px;
                     }
                     .header-extras {
                         flex: 1 0 calc(100% - 58px);
                         max-width: none;
                         justify-content: flex-start;
                         align-items: center;
-                        gap: 2px 8px;
+                        gap: 4px 8px;
                         margin-left: 58px;
                         text-align: left;
                     }
