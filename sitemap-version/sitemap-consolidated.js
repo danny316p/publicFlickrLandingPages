@@ -626,13 +626,37 @@ function buildHTML(collections, user, totals, photosets, preset, generationFoote
                 @media (max-width: 700px) {
                     .header {
                         flex-wrap: wrap;
+                        row-gap: 0;
                     }
                     .header-extras {
                         flex: 1 0 calc(100% - 58px);
                         max-width: none;
                         justify-content: flex-start;
+                        align-items: center;
+                        row-gap: 0;
+                        column-gap: 8px;
                         margin-left: 58px;
                         text-align: left;
+                    }
+                    .header-links,
+                    .header-socials {
+                        gap: 6px;
+                    }
+                    .shortcut-hint {
+                        display: none;
+                    }
+                    .filter-group {
+                        flex-wrap: wrap;
+                    }
+                    .filter-group #search {
+                        flex: 1 1 100px;
+                        min-width: 0;
+                    }
+                    .filter-group #minPhotos {
+                        width: 9ch;
+                    }
+                    .filter-group label {
+                        white-space: nowrap;
                     }
                 }
                 .controls{
@@ -1094,7 +1118,7 @@ function buildHTML(collections, user, totals, photosets, preset, generationFoote
 
             <div class="controls" id="controls">
                 <!-- Filter inputs group -->
-                <div class="boxed-group">
+                <div class="boxed-group filter-group">
                     <input id="search" placeholder="Search">
                     <input id="minPhotos" type="number" placeholder="Min photos">
                     <label><input type="checkbox" id="hasVideos"> has video</label>
@@ -1463,7 +1487,7 @@ function buildHTML(collections, user, totals, photosets, preset, generationFoote
                     const vid = p.has("hasVideos") ? p.get("hasVideos") === "1" : PRESET.hasVideos;
 
                     document.getElementById("search").value = q || "";
-                    document.getElementById("minPhotos").value = min || "";
+                    document.getElementById("minPhotos").value = Number(min) > 0 ? min : "";
                     document.getElementById("hasVideos").checked = !!vid;
 
                     // If the preset requests hidden controls and the URL
