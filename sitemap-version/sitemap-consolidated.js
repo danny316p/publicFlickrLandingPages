@@ -35,6 +35,9 @@ const mode = process.env.FLICKR_MODE ||
              (process.argv.includes("--private") ? "private" : "public");
 const suffix = mode;
 const FAST_MODE = process.argv.includes("--fast");
+const OUTPUT_DIR = process.env.SITEMAP_OUTPUT_DIR
+    ? path.resolve(process.env.SITEMAP_OUTPUT_DIR)
+    : path.join(__dirname, "outputs");
 
 // ---------- SEPARATE CACHE DIRS PER MODE ----------
 const BASE_CACHE_DIR = path.join(__dirname, ".cache");
@@ -46,6 +49,7 @@ const FORCE_REFRESH = process.argv.includes("--refresh");
 const SHOW_UNPROCESSED_VIDEOS = process.argv.includes("--show-unprocessed-videos");
 
 if (!fs.existsSync(CACHE_DIR)) fs.mkdirSync(CACHE_DIR, { recursive: true });
+if (!fs.existsSync(OUTPUT_DIR)) fs.mkdirSync(OUTPUT_DIR, { recursive: true });
 
 // ---------- CACHE ----------
 function cachePath(key) {
@@ -1576,11 +1580,12 @@ function buildHTML(collections, user, totals, photosets, preset, generationFoote
             const outputFile = preset.name === "all"
                 ? `sitemap-${suffix}.html`
                 : `sitemap-${suffix}-${preset.name}.html`;
-            fs.writeFileSync(outputFile, html);
+            const outputPath = path.join(OUTPUT_DIR, outputFile);
+            fs.writeFileSync(outputPath, html);
             const generationDetails = HAS_COLLECTION_ID
                 ? `for ${user.realname} ${USER_ID}`
                 : `preset: ${preset.name} for ${user.realname} ${USER_ID}`;
-            console.log(`✅ Generated ${outputFile} (${generationDetails})`);
+            console.log(`✅ Generated ${outputPath} (${generationDetails})`);
         });
 
         console.log(`   ${countLabel(totals.collections, "collection")}, ${countLabel(totals.albums, "album")}, ${countLabel(totals.photos, "photo")}`);
