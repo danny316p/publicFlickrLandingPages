@@ -1,5 +1,4 @@
 const fs = require("fs");
-const fetch = require("node-fetch");
 
 // CONFIG
 var config_consts = require("./secrets/config.js");

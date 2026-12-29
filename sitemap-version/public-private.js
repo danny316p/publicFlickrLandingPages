@@ -4,7 +4,6 @@
 
 const fs = require("fs");
 const path = require("path");
-const fetch = require("node-fetch");
 const OAuth = require("oauth-1.0a");
 const crypto = require("crypto");
 

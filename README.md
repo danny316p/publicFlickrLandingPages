@@ -1,6 +1,8 @@
 # publicFlickrLandingPages
 For handling public landing and navigation pages for my Flickr albums
 
+Requires Node.js 18 or newer for the built-in `fetch` API.
+
 ## Generate Flickr sitemaps
 
 Run the consolidated generator to create sitemap HTML for every configured preset in public mode:
