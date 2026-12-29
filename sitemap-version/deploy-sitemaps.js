@@ -1,18 +1,18 @@
 #!/usr/bin/env node
 
-const { DEPLOY_USAGE, parseDeployArgs } = require("./cli-args");
+const { USAGE, parseArgs } = require("./deploy-sitemaps-args");
 
 let cliArgs;
 try {
-    cliArgs = parseDeployArgs(process.argv.slice(2));
+    cliArgs = parseArgs(process.argv.slice(2));
 } catch (error) {
     console.error(`Error: ${error.message}`);
-    console.error(DEPLOY_USAGE);
+    console.error(USAGE);
     process.exit(1);
 }
 
 if (cliArgs.help) {
-    console.log(DEPLOY_USAGE);
+    console.log(USAGE);
     process.exit(0);
 }
 

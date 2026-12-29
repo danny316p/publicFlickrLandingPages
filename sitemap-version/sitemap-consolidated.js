@@ -1,16 +1,16 @@
-const { GENERATOR_USAGE, parseGeneratorArgs } = require("./cli-args");
+const { USAGE, parseArgs } = require("./sitemap-consolidated-args");
 
 let cliArgs;
 try {
-    cliArgs = parseGeneratorArgs(process.argv.slice(2));
+    cliArgs = parseArgs(process.argv.slice(2));
 } catch (error) {
     console.error(`Error: ${error.message}`);
-    console.error(GENERATOR_USAGE);
+    console.error(USAGE);
     process.exit(1);
 }
 
 if (cliArgs.help) {
-    console.log(GENERATOR_USAGE);
+    console.log(USAGE);
     process.exit(0);
 }
 
