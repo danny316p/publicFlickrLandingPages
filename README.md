@@ -12,6 +12,7 @@ node sitemap-version/sitemap-consolidated.js
 Add `--private` to generate private-mode sitemaps, `--refresh` to refresh cached Flickr data, or `--show-unprocessed-videos` to include unprocessed video counts after normal video counts in album and collection metadata. Unprocessed video labels are hidden by default. The display flag applies to every preset generated in that run.
 
 Each generated sitemap includes its UTC generation time and the full Git commit hash of the source checkout.
+Generated HTML files are saved in `sitemap-version/outputs/`.
 
 When using the deployment script, pass `--show-unprocessed-videos` after the optional deploy-directory argument to enable the labels in all generated modes and presets:
 
