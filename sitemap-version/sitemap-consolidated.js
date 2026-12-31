@@ -16,7 +16,6 @@ if (cliArgs.help) {
 
 const fs = require("fs");
 const path = require("path");
-const fetch = require("node-fetch");
 const OAuth = require("oauth-1.0a");
 const crypto = require("crypto");
 const { createFlickrClient, getCachedCollections } = require("./flickr-api");
@@ -51,6 +50,9 @@ const mode = process.env.FLICKR_MODE ||
              (cliArgs.privateMode ? "private" : "public");
 const suffix = mode;
 const FAST_MODE = cliArgs.fast;
+const OUTPUT_DIR = process.env.SITEMAP_OUTPUT_DIR
+    ? path.resolve(process.env.SITEMAP_OUTPUT_DIR)
+    : path.join(__dirname, "outputs");
 
 // ---------- SEPARATE CACHE DIRS PER MODE ----------
 const BASE_CACHE_DIR = path.join(__dirname, ".cache");
@@ -62,6 +64,7 @@ const FORCE_REFRESH = cliArgs.refresh;
 const SHOW_UNPROCESSED_VIDEOS = cliArgs.showUnprocessedVideos;
 
 if (!fs.existsSync(CACHE_DIR)) fs.mkdirSync(CACHE_DIR, { recursive: true });
+if (!fs.existsSync(OUTPUT_DIR)) fs.mkdirSync(OUTPUT_DIR, { recursive: true });
 
 // ---------- CACHE ----------
 function cachePath(key) {
@@ -642,13 +645,37 @@ function buildHTML(collections, user, totals, photosets, preset, generationFoote
                 @media (max-width: 700px) {
                     .header {
                         flex-wrap: wrap;
+                        row-gap: 0;
                     }
                     .header-extras {
-                        flex: 1 0 100%;
+                        flex: 1 0 calc(100% - 58px);
                         max-width: none;
                         justify-content: flex-start;
+                        align-items: center;
+                        row-gap: 0;
+                        column-gap: 8px;
                         margin-left: 58px;
                         text-align: left;
+                    }
+                    .header-links,
+                    .header-socials {
+                        gap: 6px;
+                    }
+                    .shortcut-hint {
+                        display: none;
+                    }
+                    .filter-group {
+                        flex-wrap: wrap;
+                    }
+                    .filter-group #search {
+                        flex: 1 1 100px;
+                        min-width: 0;
+                    }
+                    .filter-group #minPhotos {
+                        width: 9ch;
+                    }
+                    .filter-group label {
+                        white-space: nowrap;
                     }
                 }
                 .controls{
@@ -1110,7 +1137,7 @@ function buildHTML(collections, user, totals, photosets, preset, generationFoote
 
             <div class="controls" id="controls">
                 <!-- Filter inputs group -->
-                <div class="boxed-group">
+                <div class="boxed-group filter-group">
                     <input id="search" placeholder="Search">
                     <input id="minPhotos" type="number" placeholder="Min photos">
                     <label><input type="checkbox" id="hasVideos"> has video</label>
@@ -1479,7 +1506,7 @@ function buildHTML(collections, user, totals, photosets, preset, generationFoote
                     const vid = p.has("hasVideos") ? p.get("hasVideos") === "1" : PRESET.hasVideos;
 
                     document.getElementById("search").value = q || "";
-                    document.getElementById("minPhotos").value = min || "";
+                    document.getElementById("minPhotos").value = Number(min) > 0 ? min : "";
                     document.getElementById("hasVideos").checked = !!vid;
 
                     // If the preset requests hidden controls and the URL
@@ -1568,11 +1595,12 @@ function buildHTML(collections, user, totals, photosets, preset, generationFoote
             const outputFile = preset.name === "all"
                 ? `sitemap-${suffix}.html`
                 : `sitemap-${suffix}-${preset.name}.html`;
-            fs.writeFileSync(outputFile, html);
+            const outputPath = path.join(OUTPUT_DIR, outputFile);
+            fs.writeFileSync(outputPath, html);
             const generationDetails = HAS_COLLECTION_ID
                 ? `for ${user.realname} ${USER_ID}`
                 : `preset: ${preset.name} for ${user.realname} ${USER_ID}`;
-            console.log(`✅ Generated ${outputFile} (${generationDetails})`);
+            console.log(`✅ Generated ${outputPath} (${generationDetails})`);
         });
 
         console.log(`   ${countLabel(totals.collections, "collection")}, ${countLabel(totals.albums, "album")}, ${countLabel(totals.photos, "photo")}`);

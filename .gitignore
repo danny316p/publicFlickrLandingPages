@@ -1,6 +1,8 @@
 secrets/*
 !secrets/config.example.js
 sitemap-version/outputs_to_not_commit
+sitemap-version/outputs/
+sitemap-version/*.html
 auditor/node_modules/
 auditor/.cache_privacy/
 auditor/privacy_report*.csv

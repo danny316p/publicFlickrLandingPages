@@ -1,6 +1,5 @@
 const fs = require("fs");
 const path = require("path");
-const fetch = require("node-fetch");
 
 var config_consts = require("../secrets/config.js");
 const API_KEY = config_consts.API_KEY;

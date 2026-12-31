@@ -111,7 +111,10 @@ function createFlickrClient({ apiKey, privateMode, fetchImpl, signRequest }) {
 
 async function getCachedCollections({ readCache, writeCache, flickrCall, userId }) {
     const cached = readCache("collections");
-    if (cached) return cached;
+    if (cached) {
+        console.log(`   Using Cached collections data`);
+        return cached;
+    }
 
     const data = await flickrCall(COLLECTIONS_METHOD, { user_id: userId });
     if (!data.collections) {

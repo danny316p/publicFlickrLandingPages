@@ -1,6 +1,8 @@
 # publicFlickrLandingPages
 For handling public landing and navigation pages for my Flickr albums
 
+Requires Node.js 18 or newer for the built-in `fetch` API.
+
 ## Generate Flickr sitemaps
 
 Run the consolidated generator to create sitemap HTML for every configured preset:
@@ -13,6 +15,7 @@ node sitemap-version/sitemap-consolidated.js --help
 The default mode is public, cached Flickr data is reused, standard (deduplicated) media counts are calculated, and unprocessed video labels are hidden. Use `--private` for private-mode sitemaps, `--refresh` to ignore cached data, `--fast` to use Flickr's reported media totals without deduplication, or `--show-unprocessed-videos` to include unprocessed video counts after normal video counts in album and collection metadata. The display flag applies to every preset generated in that run. `FLICKR_MODE` overrides the mode selected by `--private`.
 
 Each generated sitemap includes its UTC generation time and the full Git commit hash of the source checkout.
+Generated HTML files are saved in `sitemap-version/outputs/`.
 
 The deployment script accepts an optional deploy directory, followed by supported options. Its directory defaults to `DEPLOY_DIR`, then `deployDir` in `secrets/sitemap-deploy.js`; `DEPLOY_MODES` overrides configured modes. Deployment always regenerates sitemaps with `--refresh`.
 

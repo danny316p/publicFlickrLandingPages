@@ -38,8 +38,8 @@ const MODES = (process.env.DEPLOY_MODES
     .map(s => s.trim())
     .filter(Boolean);
 
-// Resolve source directory: secrets config > this script's directory
-const SOURCE_DIR = DEPLOY_CONFIG.sourceDir || __dirname;
+// Resolve source directory: secrets config > generated outputs directory
+const SOURCE_DIR = DEPLOY_CONFIG.sourceDir || path.join(__dirname, "outputs");
 
 // Path to the generator script (relative to this script's directory)
 const GENERATOR_SCRIPT = path.join(__dirname, "sitemap-consolidated.js");
@@ -97,12 +97,12 @@ function formatBytes(bytes) {
 
 // Run a command synchronously and return its exit status.
 // Inherits stdio so the subprocess output is visible in the terminal.
-function runCommand(cmd, args, cwd) {
+function runCommand(cmd, args, cwd, env = process.env) {
     console.log(`\n$ ${cmd} ${args.join(" ")}`);
     const result = spawnSync(cmd, args, {
         cwd: cwd || process.cwd(),
         stdio: "inherit",
-        env: process.env
+        env
     });
     return result.status === 0;
 }
@@ -121,7 +121,7 @@ function validateConfig() {
         console.error("   or set DEPLOY_MODES=public,private.");
         process.exit(1);
     }
-    if (!fs.existsSync(SOURCE_DIR)) {
+    if (DEPLOY_CONFIG.sourceDir && !fs.existsSync(SOURCE_DIR)) {
         console.error(`❌ Source directory does not exist: ${SOURCE_DIR}`);
         process.exit(1);
     }
@@ -134,12 +134,17 @@ function validateConfig() {
 // ---------- STEPS ----------
 function generateSitemaps() {
     console.log(`\n🔨 Generating sitemaps (with --refresh)`);
+    ensureDir(SOURCE_DIR);
+    const env = Object.assign({}, process.env, {
+        SITEMAP_OUTPUT_DIR: path.resolve(SOURCE_DIR)
+    });
+
     for (const mode of MODES) {
         const args = [GENERATOR_SCRIPT, "--refresh"];
         if (mode === "private") args.push("--private");
         if (SHOW_UNPROCESSED_VIDEOS) args.push("--show-unprocessed-videos");
 
-        const ok = runCommand("node", args, SOURCE_DIR);
+        const ok = runCommand("node", args, SOURCE_DIR, env);
         if (!ok) {
             console.error(`❌ Generation failed for mode: ${mode}`);
             process.exit(1);
