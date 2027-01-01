@@ -7,3 +7,4 @@ auditor/node_modules/
 auditor/.cache_privacy/
 auditor/privacy_report*.csv
 auditor/album_summary*.csv
+auditor/outputs/
