@@ -16,6 +16,12 @@ Add `--private` to generate private-mode sitemaps, `--refresh` to refresh cached
 Each generated sitemap includes its UTC generation time and the full Git commit hash of the source checkout.
 Generated HTML files are saved in `sitemap-version/outputs/`.
 
+To inspect the private collections tree returned by Flickr without generating sitemap files:
+
+```sh
+node sitemap-version/debug-private-collections.js
+```
+
 When using the deployment script, pass `--show-unprocessed-videos` after the optional deploy-directory argument to enable the labels in all generated modes and presets:
 
 ```sh
