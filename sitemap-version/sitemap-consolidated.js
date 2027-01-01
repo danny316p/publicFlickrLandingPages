@@ -1,3 +1,19 @@
+const { USAGE, parseArgs } = require("./sitemap-consolidated-args");
+
+let cliArgs;
+try {
+    cliArgs = parseArgs(process.argv.slice(2));
+} catch (error) {
+    console.error(`Error: ${error.message}`);
+    console.error(USAGE);
+    process.exit(1);
+}
+
+if (cliArgs.help) {
+    console.log(USAGE);
+    process.exit(0);
+}
+
 const fs = require("fs");
 const path = require("path");
 const OAuth = require("oauth-1.0a");
@@ -31,9 +47,9 @@ const DEFAULT_PRESET = {
 
 // Determine mode from filename or environment
 const mode = process.env.FLICKR_MODE ||
-             (process.argv.includes("--private") ? "private" : "public");
+             (cliArgs.privateMode ? "private" : "public");
 const suffix = mode;
-const FAST_MODE = process.argv.includes("--fast");
+const FAST_MODE = cliArgs.fast;
 const OUTPUT_DIR = process.env.SITEMAP_OUTPUT_DIR
     ? path.resolve(process.env.SITEMAP_OUTPUT_DIR)
     : path.join(__dirname, "outputs");
@@ -44,8 +60,8 @@ const BASE_CACHE_DIR = path.join(__dirname, ".cache");
 const safeUserId = USER_ID.replace(/[^a-zA-Z0-9]/g, '_');
 const CACHE_DIR = path.join(BASE_CACHE_DIR, mode, safeUserId);
 const CACHE_TTL = 1000 * 60 * 60 * 24 * 7;
-const FORCE_REFRESH = process.argv.includes("--refresh");
-const SHOW_UNPROCESSED_VIDEOS = process.argv.includes("--show-unprocessed-videos");
+const FORCE_REFRESH = cliArgs.refresh;
+const SHOW_UNPROCESSED_VIDEOS = cliArgs.showUnprocessedVideos;
 
 if (!fs.existsSync(CACHE_DIR)) fs.mkdirSync(CACHE_DIR, { recursive: true });
 if (!fs.existsSync(OUTPUT_DIR)) fs.mkdirSync(OUTPUT_DIR, { recursive: true });
